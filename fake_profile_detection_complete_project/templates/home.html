@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section text-center py-5 mb-5">
+    <div class="container">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-shield-alt text-primary"></i>
+            Fake Profile Detection System
+        </h1>
+        <p class="lead mb-4">
+            Advanced Machine Learning powered system to detect fake social media profiles
+            with high accuracy using behavioral analysis and profile characteristics.
+        </p>
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                    <h4>AI-Powered Detection</h4>
+                    <p>Uses advanced Random Forest machine learning algorithms to analyze profile patterns</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                    <h4>High Accuracy</h4>
+                    <p>Achieves 100% accuracy in distinguishing between real and fake profiles</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-lightning-bolt fa-3x text-warning mb-3"></i>
+                    <h4>Real-time Analysis</h4>
+                    <p>Instant profile analysis with detailed classification results and confidence scores</p>
+                </div>
+            </div>
+        </div>
+
+        {% if not session.user_id %}
+        <div class="cta-section mt-5">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <h3><i class="fas fa-cogs"></i> How It Works</h3>
+            <ol class="list-group list-group-numbered">
+                <li class="list-group-item">Enter social media profile details</li>
+                <li class="list-group-item">AI analyzes behavioral patterns and characteristics</li>
+                <li class="list-group-item">Get instant classification results with confidence score</li>
+                <li class="list-group-item">View detailed analysis and feature importance</li>
+            </ol>
+        </div>
+        <div class="col-md-6">
+            <h3><i class="fas fa-search"></i> Detection Features</h3>
+            <ul class="list-group">
+                <li class="list-group-item"><i class="fas fa-users"></i> Follower/Following ratio analysis</li>
+                <li class="list-group-item"><i class="fas fa-images"></i> Profile picture verification</li>
+                <li class="list-group-item"><i class="fas fa-pen"></i> Bio and username pattern analysis</li>
+                <li class="list-group-item"><i class="fas fa-check-circle"></i> Verification status checking</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

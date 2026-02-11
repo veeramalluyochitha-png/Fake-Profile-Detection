@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result - Fake Profile Detection{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-chart-line"></i> Analysis Results</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if prediction == 'Fake' %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                        <h3>⚠️ FAKE PROFILE DETECTED</h3>
+                        <p class="lead">This profile shows characteristics typical of fake accounts</p>
+                    </div>
+                {% else %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <h3>✅ REAL PROFILE</h3>
+                        <p class="lead">This profile appears to be authentic</p>
+                    </div>
+                {% endif %}
+
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>Confidence Score</h5>
+                        <div class="progress mb-3" style="height: 30px;">
+                            <div class="progress-bar {% if prediction == 'Fake' %}bg-danger{% else %}bg-success{% endif %}" 
+                                 style="width: {{ confidence }}%">
+                                {{ "%.1f"|format(confidence) }}%
+                            </div>
+                        </div>
+                        <p class="text-muted">The AI model is {{ "%.1f"|format(confidence) }}% confident in this prediction</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Profile Details Analyzed</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Follower Count:</strong></td>
+                                <td>{{ features.follower_count }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Following Count:</strong></td>
+                                <td>{{ features.following_count }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Posts Count:</strong></td>
+                                <td>{{ features.posts_count }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bio Length:</strong></td>
+                                <td>{{ features.bio_length }} characters</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username Length:</strong></td>
+                                <td>{{ features.username_length }} characters</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Has Profile Picture:</strong></td>
+                                <td>{{ 'Yes' if features.has_profile_pic == '1' else 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Private Account:</strong></td>
+                                <td>{{ 'Yes' if features.is_private == '1' else 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Verified Account:</strong></td>
+                                <td>{{ 'Yes' if features.is_verified == '1' else 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Has External URL:</strong></td>
+                                <td>{{ 'Yes' if features.external_url == '1' else 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username Has Numbers:</strong></td>
+                                <td>{{ 'Yes' if features.username_has_number == '1' else 'No' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('analyze') }}" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Analyze Another Profile
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-tachometer-alt"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-pie"></i> Key Indicators</h5>
+            </div>
+            <div class="card-body">
+                {% set follower_following_ratio = features.follower_count|int / (features.following_count|int + 1) %}
+
+                <div class="mb-3">
+                    <h6>Follower/Following Ratio</h6>
+                    <div class="progress">
+                        <div class="progress-bar {% if follower_following_ratio > 1 %}bg-success{% elif follower_following_ratio > 0.5 %}bg-warning{% else %}bg-danger{% endif %}" 
+                             style="width: {{ (follower_following_ratio * 20)|min(100) }}%">
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ "%.2f"|format(follower_following_ratio) }} 
+                        {% if follower_following_ratio > 1 %}(Good){% elif follower_following_ratio > 0.5 %}(OK){% else %}(Suspicious){% endif %}
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <h6>Profile Completeness</h6>
+                    {% set completeness = (features.has_profile_pic|int + (1 if features.bio_length|int > 0 else 0) + features.external_url|int) * 33.33 %}
+                    <div class="progress">
+                        <div class="progress-bar {% if completeness > 66 %}bg-success{% elif completeness > 33 %}bg-warning{% else %}bg-danger{% endif %}" 
+                             style="width: {{ completeness }}%">
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ "%.0f"|format(completeness) }}% complete</small>
+                </div>
+
+                <h6>Feature Importance for This Analysis</h6>
+                {% for _, row in feature_importance.head(3).iterrows() %}
+                <div class="mb-2">
+                    <small>{{ row.feature.replace('_', ' ').title() }}</small>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info" style="width: {{ row.importance * 100 }}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if prediction == 'Fake' %}
+        <div class="card mt-3 border-danger">
+            <div class="card-body">
+                <h6 class="text-danger"><i class="fas fa-warning"></i> Red Flags Detected</h6>
+                <ul class="list-unstyled small">
+                    {% if follower_following_ratio < 0.5 %}
+                    <li><i class="fas fa-times text-danger"></i> Low follower-to-following ratio</li>
+                    {% endif %}
+                    {% if features.posts_count|int < 50 %}
+                    <li><i class="fas fa-times text-danger"></i> Very few posts</li>
+                    {% endif %}
+                    {% if features.has_profile_pic == '0' %}
+                    <li><i class="fas fa-times text-danger"></i> No profile picture</li>
+                    {% endif %}
+                    {% if features.bio_length|int < 20 %}
+                    <li><i class="fas fa-times text-danger"></i> Very short bio</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

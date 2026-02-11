@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze Profile - Fake Profile Detection{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-search"></i> Profile Analysis</h2>
+        <p class="lead">Enter the profile details below to check if it's a fake profile.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="follower_count" class="form-label">
+                                <i class="fas fa-users"></i> Follower Count
+                            </label>
+                            <input type="number" class="form-control" id="follower_count" 
+                                   name="follower_count" min="0" required>
+                            <div class="form-text">Number of followers</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="following_count" class="form-label">
+                                <i class="fas fa-user-friends"></i> Following Count
+                            </label>
+                            <input type="number" class="form-control" id="following_count" 
+                                   name="following_count" min="0" required>
+                            <div class="form-text">Number of accounts following</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="posts_count" class="form-label">
+                                <i class="fas fa-images"></i> Posts Count
+                            </label>
+                            <input type="number" class="form-control" id="posts_count" 
+                                   name="posts_count" min="0" required>
+                            <div class="form-text">Total number of posts</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="bio_length" class="form-label">
+                                <i class="fas fa-pen"></i> Bio Length
+                            </label>
+                            <input type="number" class="form-control" id="bio_length" 
+                                   name="bio_length" min="0" required>
+                            <div class="form-text">Number of characters in bio</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username_length" class="form-label">
+                                <i class="fas fa-at"></i> Username Length
+                            </label>
+                            <input type="number" class="form-control" id="username_length" 
+                                   name="username_length" min="1" required>
+                            <div class="form-text">Number of characters in username</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="has_profile_pic" class="form-label">
+                                <i class="fas fa-image"></i> Has Profile Picture
+                            </label>
+                            <select class="form-control" id="has_profile_pic" name="has_profile_pic" required>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="is_private" class="form-label">
+                                <i class="fas fa-lock"></i> Private Account
+                            </label>
+                            <select class="form-control" id="is_private" name="is_private" required>
+                                <option value="0">Public</option>
+                                <option value="1">Private</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="is_verified" class="form-label">
+                                <i class="fas fa-check-circle"></i> Verified Account
+                            </label>
+                            <select class="form-control" id="is_verified" name="is_verified" required>
+                                <option value="0">Not Verified</option>
+                                <option value="1">Verified</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="external_url" class="form-label">
+                                <i class="fas fa-link"></i> Has External URL
+                            </label>
+                            <select class="form-control" id="external_url" name="external_url" required>
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="username_has_number" class="form-label">
+                                <i class="fas fa-hashtag"></i> Username Has Numbers
+                            </label>
+                            <select class="form-control" id="username_has_number" name="username_has_number" required>
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search"></i> Analyze Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5><i class="fas fa-info-circle"></i> Analysis Tips</h5>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-lightbulb text-warning"></i> Higher follower-to-following ratio indicates authenticity</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Real profiles usually have more posts</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Profile pictures are important for real accounts</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Verified accounts are usually genuine</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5><i class="fas fa-chart-bar"></i> Example Values</h5>
+                <p class="small text-muted">Real profile examples:</p>
+                <ul class="list-unstyled small">
+                    <li>Followers: 300-800</li>
+                    <li>Following: 200-500</li>
+                    <li>Posts: 50-300</li>
+                    <li>Bio Length: 50-120 chars</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
